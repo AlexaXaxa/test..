@@ -1,3 +1,5 @@
+using System.Media;
+
 namespace test
 {
     public partial class Form1 : Form
@@ -31,6 +33,8 @@ namespace test
         Label coordsMouse;
 
         Player player;
+
+        SoundPlayer sound_player;
         #endregion
         public Form1()
         {
@@ -64,10 +68,19 @@ namespace test
             timer.Tick += Timer_Tick;
             timer.Start();
 
-            
+            InitializeSound();
+
+
         }
 
+        private void InitializeSound()
+        {
+            // Create an instance of the SoundPlayer class.
+            sound_player = new SoundPlayer();
 
+            sound_player.SoundLocation = "sound.wav";
+            sound_player.PlayLooping();
+        }
 
         /// <summary>
         /// coords display method
@@ -220,6 +233,11 @@ namespace test
         /// <param name="e"></param>
         private void Form1_KeyDown(object? sender, KeyEventArgs e)
         {
+            if(e.KeyCode == Keys.Escape)
+            {
+
+            }
+
             #region HotKeys
             if (e.Control && e.KeyCode == Keys.D)
             {
