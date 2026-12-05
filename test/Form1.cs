@@ -35,9 +35,13 @@ namespace test
         Player player;
 
         SoundPlayer sound_player;
+
+        bool closed = false;
+        bool playing = true;
         #endregion
         public Form1()
         {
+           
             InitializeComponent();
 
             Size = new Size(800, 600);
@@ -52,7 +56,7 @@ namespace test
             MouseDown += Form1_MouseDown;
             MouseWheel += Form1_MouseWheel;
             MouseMove += Form1_MouseMove;
-
+            
             
             
             coordsHero = new();
@@ -62,6 +66,10 @@ namespace test
             coordsMouse.Dock =DockStyle.Right;
             Controls.Add(coordsHero);
             Controls.Add(coordsMouse);
+
+
+
+
 
             System.Windows.Forms.Timer timer = new();
             timer.Interval = 16;
@@ -73,6 +81,7 @@ namespace test
 
         }
 
+      
         private void InitializeSound()
         {
             // Create an instance of the SoundPlayer class.
@@ -235,9 +244,31 @@ namespace test
         {
             if(e.KeyCode == Keys.Escape)
             {
+                Menu menu = new Menu();
+                menu.Owner = this;
+                menu.StartPosition = FormStartPosition.CenterParent;
+                menu.Size = new Size(menu.Owner.Width / 2, menu.Owner.Height / 2);
+                menu.CreateEverything();
+                menu.Closed += () => closed = true;
+
+                menu.MusicOnOff += () => {
+                    if (playing)
+                    {
+                        sound_player.Stop();
+                        playing = false;
+                    }
+                    else
+                    {
+                        sound_player.PlayLooping();
+                        playing = true;
+                    }
+                    
+                
+                };
+                menu.ShowDialog();
 
             }
-
+            
             #region HotKeys
             if (e.Control && e.KeyCode == Keys.D)
             {
@@ -303,6 +334,7 @@ namespace test
             }
             #endregion
         }
+
 
 
 
