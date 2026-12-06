@@ -81,12 +81,12 @@ namespace test
 
         }
 
-      
+
         private void InitializeSound()
         {
             // Create an instance of the SoundPlayer class.
             sound_player = new SoundPlayer();
-
+            
             sound_player.SoundLocation = "sound.wav";
             sound_player.PlayLooping();
         }
@@ -176,6 +176,11 @@ namespace test
             }
 
             player = new Player(setHeroY, setHeroX, grid);
+        }
+        private void SpawnAnimals()
+        {
+            
+
         }
         private void CreateAnInventory()
         {
@@ -383,6 +388,10 @@ namespace test
                             case (Blocks.Planks):
                                 color = Brushes.Brown;
                                 break;
+
+                            case (Blocks.Pig):
+                                color = Brushes.Pink;
+                                break;
                             default:
                                 //grass
                                 color = Brushes.LimeGreen;
@@ -430,7 +439,6 @@ namespace test
 
             Invalidate();
         }
-
         private void DeepnessFilter(Graphics g, int y, int x, int columnPixelCoords, int RowPixelCoords, int ts, int ts2)
         {
             using (SolidBrush black = new SolidBrush(Color.Black))
@@ -455,7 +463,6 @@ namespace test
                 }
             }
         }
-
         private void DisplayCoords()
         {
             int Zhero = player.Z();

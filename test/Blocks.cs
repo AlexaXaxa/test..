@@ -6,6 +6,7 @@ public enum Blocks
     Player = 2,
     DeepWater = 3,
     Void = 4,
-    Planks = 5
+    Planks = 5,
+    Pig = 6
 }
 
