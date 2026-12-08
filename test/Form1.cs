@@ -19,10 +19,13 @@ namespace test
         static int amountOfGridRows = bitmapHeight/tilesize;
 
         //grid has amountOfGridColumns elements (arrays) and each of them have amountOfGridRows 
+        // rows = number of arrays
+        // columns = number of elements in a array
+        // Every cell in a grid is a stack och Blocks
         Stack<Blocks>[,] grid = new Stack<Blocks>[amountOfGridRows, amountOfGridColumns];
-        
 
 
+        List<Pig> PigList = new();
         private int setHeroX = 5;
         private int setHeroY = 5;
 
@@ -91,64 +94,15 @@ namespace test
             sound_player.PlayLooping();
         }
 
-        /// <summary>
-        /// coords display method
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void Form1_MouseMove(object? sender, MouseEventArgs e)
-        {
-            float scaleX = (float)bitmapWidth / ClientSize.Width;
-            float scaleY = (float)bitmapHeight / ClientSize.Height;
-
-            int bitmapMouseX = (int)(e.X * scaleX);
-            int bitmapMouseY = (int)(e.Y * scaleY);
-
-            int tileX = bitmapMouseX / tilesize;
-            int tileY = bitmapMouseY / tilesize;
-            Stack<Blocks> cell = grid[tileY, tileX];
-            int Zmouse = cell.Count - 1;
-
-            coordsMouse.Text = String.Format("Mouse Z - level: {0}", Zmouse.ToString());
-        }
-        /// <summary>
-       /// Inventory method
-       /// </summary>
-       /// <param name="sender"></param>
-       /// <param name="e"></param>
-        private void Form1_MouseWheel(object? sender, MouseEventArgs e)
-        {
-            int notches = e.Delta / 120;
-            selectedSlot = selectedSlot + notches;
-
-            if (selectedSlot < 0)
-            {
-                while(selectedSlot < -(inventory.Length))
-                {
-                    selectedSlot = selectedSlot + inventory.Length;
-                }
-                selectedSlot = inventory.Length + selectedSlot;
-            }
-            else
-            {
-                while (selectedSlot > inventory.Length - 1)
-                {
-                    selectedSlot = selectedSlot - inventory.Length;
-                }
-            }
-            
-          
-        }
-
         private void GridInitializer()
         {
             for (int Row = 0; Row < grid.GetLength(0); Row += 1)
             {
                 for (int Column = 0; Column < grid.GetLength(1); Column += 1)
                 {
-                    grid[Row, Column] = new();
+                    grid[Row, Column] = new Stack<Blocks>();
                     grid[Row, Column].Push(Blocks.Void);
-
+           
                 }
             }
         }
@@ -175,12 +129,18 @@ namespace test
                 }
             }
 
+            SpawnPig();
             player = new Player(setHeroY, setHeroX, grid);
         }
-        private void SpawnAnimals()
+        private void SpawnPig()
         {
-            
 
+            Pig pig1 = new(5, 7, grid);
+            PigList.Add(pig1);
+            //Pig pig2 = new(7, 5, grid);
+            //PigList.Add(pig2);
+            //Pig pig3 = new(9, 10, grid);
+            //PigList.Add(pig3);
         }
         private void CreateAnInventory()
         {
@@ -189,6 +149,56 @@ namespace test
             inventory[2] = 3; //empty
         }
 
+
+
+        /// <summary>
+        /// coords display method
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Form1_MouseMove(object? sender, MouseEventArgs e)
+        {
+            float scaleX = (float)bitmapWidth / ClientSize.Width;
+            float scaleY = (float)bitmapHeight / ClientSize.Height;
+
+            int bitmapMouseX = (int)(e.X * scaleX);
+            int bitmapMouseY = (int)(e.Y * scaleY);
+
+            int tileX = bitmapMouseX / tilesize;
+            int tileY = bitmapMouseY / tilesize;
+            Stack<Blocks> cell = grid[tileY, tileX];
+            int Zmouse = cell.Count - 1;
+
+            coordsMouse.Text = String.Format("Mouse Z - level: {0}", Zmouse.ToString());
+        }
+        /// <summary>
+        /// Inventory method
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void Form1_MouseWheel(object? sender, MouseEventArgs e)
+        {
+            int notches = e.Delta / 120;
+            selectedSlot = selectedSlot + notches;
+
+            if (selectedSlot < 0)
+            {
+                while (selectedSlot < -(inventory.Length))
+                {
+                    selectedSlot = selectedSlot + inventory.Length;
+                }
+                selectedSlot = inventory.Length + selectedSlot;
+            }
+            else
+            {
+                while (selectedSlot > inventory.Length - 1)
+                {
+                    selectedSlot = selectedSlot - inventory.Length;
+                }
+            }
+
+
+        }
         /// <summary>
         /// Building method
         /// </summary>
@@ -213,8 +223,12 @@ namespace test
 
             //if not equal to 
             if
-                (distanseX <= 2 && distanseY <= 2 && 
-                    (grid[tileY, tileX].Peek() != Blocks.Water && grid[tileY, tileX].Peek() != Blocks.DeepWater && grid[tileY, tileX].Peek() != Blocks.Player 
+                (distanseX <= 2 && distanseY <= 2 
+                && 
+                    (grid[tileY, tileX].Peek() != Blocks.Water 
+                    && grid[tileY, tileX].Peek() != Blocks.DeepWater 
+                    && grid[tileY, tileX].Peek() != Blocks.Player
+                    && grid[tileY, tileX].Peek() != Blocks.Pig
                     )
                 )
             {
@@ -226,7 +240,6 @@ namespace test
                         grid[tileY, tileX].Pop();
                     }                      
                 }
-                // планки
                 else if(currentItem == 2)
                 {
                     grid[tileY, tileX].Push(Blocks.Planks); //planks
@@ -332,7 +345,8 @@ namespace test
            
 
             if (grid[newHeroY, newHeroX].Peek() != Blocks.Water 
-                && grid[newHeroY, newHeroX].Peek() != Blocks.Void 
+                && grid[newHeroY, newHeroX].Peek() != Blocks.Void
+                &&  grid[newHeroY, newHeroX].Peek() != Blocks.Pig
                 && (grid[newHeroY, newHeroX].Count() - player.GroundCount() < 2))
             {
                 player.MoveTo(newHeroY, newHeroX); 
@@ -352,6 +366,12 @@ namespace test
         private void Timer_Tick(object? sender, EventArgs e)
         {
             
+            foreach(Pig pig in PigList)
+            {
+                pig.MoveChance();
+            }
+
+
             using (Graphics g = Graphics.FromImage(frameBuffer))
             {
                 g.Clear(Color.Black);
