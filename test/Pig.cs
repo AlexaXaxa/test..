@@ -7,22 +7,10 @@ namespace test
 {
    public class Pig: Entity
     {
-        public int Y { get; set; }
-        public int X { get; set; }
-        public override Stack<Blocks>[,] Grid { get; }
-        public override Blocks Type { get { return Blocks.Pig; } }
-
-        public Pig(int y, int x, Stack<Blocks>[,] grid)
+        public Pig(int y, int x, Stack<Block>[,] grid): base(grid)
         {
-            Y = y;
-            X = x;
-            Grid = grid;
-            InitializingPosition(Y, X);
         }
-
-
-
-        public void MoveChance()
+        public void MoveChance(Pig pig)
         {
             Random rnd = new();
 
@@ -37,18 +25,11 @@ namespace test
                     //neg
                     if (rnd_pos_neg == 0)
                     {
-
-                        Grid[Y, X].Pop();
-                        Y = Y;
-                        X = X - 1;
-                        Grid[Y, X].Push(Blocks.Pig);
+                        MoveTo(pig, Y, X-1);
                     }
                     else //pos
                     {
-                        Grid[Y, X].Pop();
-                        Y = Y;
-                        X = X + 1;
-                        Grid[Y, X].Push(Blocks.Pig);
+                        MoveTo(pig, Y, X + 1);
                     }
                 }
                 else //y
@@ -56,17 +37,11 @@ namespace test
                     //neg
                     if (rnd_pos_neg == 0)
                     {
-                        Grid[Y, X].Pop();
-                        Y = Y - 1;
-                        X = X;
-                        Grid[Y, X].Push(Blocks.Pig);
+                        MoveTo(pig, Y-1, X);
                     }
                     else // pos
                     {
-                        Grid[Y, X].Pop();
-                        Y = Y + 1;
-                        X = X;
-                        Grid[Y, X].Push(Blocks.Pig);
+                        MoveTo(pig, Y + 1, X);
                     }
                 }
             }

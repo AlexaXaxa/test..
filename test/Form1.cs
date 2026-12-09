@@ -17,12 +17,13 @@ namespace test
         // rows = number of arrays
         // columns = number of elements in a array
         // Every cell in a grid is a stack och Blocks
-        Stack<Blocks>[,] grid = new Stack<Blocks>[amountOfGridRows, amountOfGridColumns];
+        Stack<Block>[,] grid = new Stack<Block>[amountOfGridRows, amountOfGridColumns];
+        //Stack<Blocks>[,] grid = new Stack<Blocks>[amountOfGridRows, amountOfGridColumns];
         List<Pig> PigList = new();
 
 
-        private int setHeroX = 5;
-        private int setHeroY = 5;
+        private int setHeroX = 15;
+        private int setHeroY = 11;
         Player player;
 
         static int[] inventory = new int[3];
@@ -87,9 +88,12 @@ namespace test
             {
                 for (int Column = 0; Column < grid.GetLength(1); Column += 1)
                 {
-                    grid[Row, Column] = new Stack<Blocks>();
-                    grid[Row, Column].Push(Blocks.Void);
-           
+                    //create a stack in the grid
+                    grid[Row, Column] = new Stack<Block>();
+                    //create a block
+                    Void voidblock = new Void(grid);
+                    voidblock.Initialize(voidblock, Row, Column); //push block in the stack
+
                 }
             }
         }
@@ -101,7 +105,8 @@ namespace test
                 {
                     for (int Column = 0; Column < grid.GetLength(1); Column += 1)
                     {
-                        grid[Row, Column].Push(Blocks.Grass);
+                        Grass grass = new Grass(grid);
+                        grass.Initialize(grass, Row, Column);
 
                     }
                 }
@@ -112,19 +117,22 @@ namespace test
                 for (int x = 0; x < 4; x++)
                 {
                     grid[i, x].Pop();
-                    grid[i, x].Push(Blocks.Water);
+                    Water water = new Water(grid);
+                    water.Initialize(water, i, x);
                 }
             }
 
+            player = new Player(grid);
+            player.Initialize(player, setHeroY, setHeroX);
             SpawnPig();
-            player = new Player(setHeroY, setHeroX, grid);
         }
         private void SpawnPig()
         {
-
             Pig pig1 = new(5, 7, grid);
+            pig1.Initialize(pig1, 5, 7);
             PigList.Add(pig1);
             Zombie zombie = new(8, 8, grid);
+            zombie.Initialize(zombie, 8, 8);
 
             //Pig pig2 = new(7, 5, grid);
             //PigList.Add(pig2);
@@ -155,7 +163,7 @@ namespace test
 
             int tileX = bitmapMouseX / tilesize;
             int tileY = bitmapMouseY / tilesize;
-            Stack<Blocks> cell = grid[tileY, tileX];
+            Stack<Block> cell = grid[tileY, tileX];
             int Zmouse = cell.Count - 1;
 
             coordsMouse.Text = String.Format("Mouse Z - level: {0}", Zmouse.ToString());
@@ -214,10 +222,8 @@ namespace test
             if
                 (distanseX <= 2 && distanseY <= 2 
                 && 
-                    (grid[tileY, tileX].Peek() != Blocks.Water 
-                    && grid[tileY, tileX].Peek() != Blocks.DeepWater 
-                    && grid[tileY, tileX].Peek() != Blocks.Player
-                    && grid[tileY, tileX].Peek() != Blocks.Pig
+                    (grid[tileY, tileX].Peek() is not Water 
+                     && grid[tileY, tileX].Peek() is not Entity
                     )
                 )
             {
@@ -231,11 +237,13 @@ namespace test
                 }
                 else if(currentItem == 2)
                 {
-                    grid[tileY, tileX].Push(Blocks.Planks); //planks
+                    Plank plank = new Plank(grid);
+                    grid[tileY, tileX].Push(plank); //planks
                 }
                 else if (currentItem == 3)
                 {
-                    grid[tileY, tileX].Push(Blocks.Grass); //grass
+                    Grass grass = new Grass(grid);
+                    grid[tileY, tileX].Push(grass); //grass
                 }
 
             }
@@ -316,7 +324,7 @@ namespace test
 
             }
 
-            player.MoveTo(newHeroY, newHeroX); 
+            player.MoveTo(player, newHeroY, newHeroX);
             
             #endregion
         }
@@ -332,11 +340,11 @@ namespace test
         /// <param name="e"></param>
         private void Timer_Tick(object? sender, EventArgs e)
         {
-            
-            //foreach(Pig pig in PigList)
-            //{
-            //    pig.MoveChance();
-            //}
+
+            foreach (Pig pig in PigList)
+            {
+                pig.MoveChance(pig);
+            }
 
 
             using (Graphics g = Graphics.FromImage(frameBuffer))
@@ -356,30 +364,26 @@ namespace test
                         switch (grid[y, x].Peek())
                         {
                            
-                            case (Blocks.Water):
+                            case (Water):
                                 color = Brushes.Blue;
                                 break;
                            
-                            case (Blocks.Player):
+                            case (Player):
                                 color = Brushes.Red;
                                 break;
                             
-                            case (Blocks.DeepWater):
-                                color = Brushes.DarkBlue;
-                                break;
-                        
-                            case (Blocks.Void):
+                            case (Void):
                                 color = Brushes.Black;
                                 break;
                            
-                            case (Blocks.Planks):
+                            case (Plank):
                                 color = Brushes.Brown;
                                 break;
 
-                            case (Blocks.Pig):
+                            case (Pig):
                                 color = Brushes.Pink;
                                 break;
-                            case (Blocks.Zombie):
+                            case (Zombie):
                                 color = Brushes.DarkGreen;
                                 break;
                             default:

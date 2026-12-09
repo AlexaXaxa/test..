@@ -4,30 +4,12 @@ using System.Text;
 
 namespace test
 {
-    public abstract class Entity
+    public abstract class Entity: Block
     {
-        public abstract Stack<Blocks>[,] Grid { get; }
-        public abstract Blocks Type { get;  }
-
-
-
-        public void InitializingPosition(int y, int x)
-        {
-            Grid[y, x].Push(Type);
-        }
-
-
-
-
-
-        public bool BoundariesCheck()
-        {
-            return true;
-        }
-
-        public void MoveTo(int testy, int testx)
+        
+        public Entity(Stack<Block>[,] grid) : base(grid)
         {
 
-        }
+        }       
     }
 }
