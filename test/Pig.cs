@@ -5,43 +5,42 @@ using System.Text;
 
 namespace test
 {
-   public class Pig
+   public class Pig: Entity
     {
         public int Y { get; set; }
         public int X { get; set; }
-        public Stack<Blocks>[,] Grid;
+        public override Stack<Blocks>[,] Grid { get; }
+        public override Blocks Type { get { return Blocks.Pig; } }
 
         public Pig(int y, int x, Stack<Blocks>[,] grid)
         {
             Y = y;
             X = x;
-
             Grid = grid;
             InitializingPosition(Y, X);
         }
-        public void InitializingPosition(int y, int x)
-        {
-            Grid[y, x].Push(Blocks.Pig);
-        }
+
+
+
         public void MoveChance()
         {
             Random rnd = new();
-            
+
             int random_num = rnd.Next(1, 51);
             int random_xy = rnd.Next(0, 2);
             int rnd_pos_neg = rnd.Next(0, 2);
-            if(random_num == 1)
+            if (random_num == 1)
             {
                 //x
-                if(random_xy == 0)
+                if (random_xy == 0)
                 {
                     //neg
-                    if(rnd_pos_neg == 0)
+                    if (rnd_pos_neg == 0)
                     {
-                        
+
                         Grid[Y, X].Pop();
                         Y = Y;
-                        X = X-1;
+                        X = X - 1;
                         Grid[Y, X].Push(Blocks.Pig);
                     }
                     else //pos
@@ -58,8 +57,8 @@ namespace test
                     if (rnd_pos_neg == 0)
                     {
                         Grid[Y, X].Pop();
-                        Y = Y-1;
-                        X = X ;
+                        Y = Y - 1;
+                        X = X;
                         Grid[Y, X].Push(Blocks.Pig);
                     }
                     else // pos

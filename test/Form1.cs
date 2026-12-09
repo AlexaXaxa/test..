@@ -6,14 +6,9 @@ namespace test
     {
         #region vars
         private Bitmap frameBuffer = new Bitmap(bitmapWidth, bitmapHeight);
+        private bool IsSharp = false;
         static int bitmapWidth = 320;
         static int bitmapHeight = 240;
-        
-
-
-        private bool IsSharp = false;
-
-
         static int tilesize = 20;
         static int amountOfGridColumns = bitmapWidth/tilesize;
         static int amountOfGridRows = bitmapHeight/tilesize;
@@ -23,11 +18,12 @@ namespace test
         // columns = number of elements in a array
         // Every cell in a grid is a stack och Blocks
         Stack<Blocks>[,] grid = new Stack<Blocks>[amountOfGridRows, amountOfGridColumns];
-
-
         List<Pig> PigList = new();
+
+
         private int setHeroX = 5;
         private int setHeroY = 5;
+        Player player;
 
         static int[] inventory = new int[3];
         static int selectedSlot = 1;
@@ -35,10 +31,8 @@ namespace test
         Label coordsHero;
         Label coordsMouse;
 
-        Player player;
 
         SoundPlayer sound_player;
-
         bool closed = false;
         bool playing = true;
         #endregion
@@ -48,7 +42,6 @@ namespace test
             InitializeComponent();
 
             Size = new Size(800, 600);
-
             DoubleBuffered = true;
 
             GridInitializer();
@@ -59,8 +52,7 @@ namespace test
             MouseDown += Form1_MouseDown;
             MouseWheel += Form1_MouseWheel;
             MouseMove += Form1_MouseMove;
-            
-            
+           
             
             coordsHero = new();
             coordsMouse = new();
@@ -71,17 +63,12 @@ namespace test
             Controls.Add(coordsMouse);
 
 
-
-
-
             System.Windows.Forms.Timer timer = new();
             timer.Interval = 16;
             timer.Tick += Timer_Tick;
             timer.Start();
 
             InitializeSound();
-
-
         }
 
 
@@ -137,6 +124,8 @@ namespace test
 
             Pig pig1 = new(5, 7, grid);
             PigList.Add(pig1);
+            Zombie zombie = new(8, 8, grid);
+
             //Pig pig2 = new(7, 5, grid);
             //PigList.Add(pig2);
             //Pig pig3 = new(9, 10, grid);
@@ -326,31 +315,9 @@ namespace test
                     break;
 
             }
-            if(newHeroX> amountOfGridColumns-1)
-            {
-                newHeroX = player.X;
-            }
-            if (newHeroY > amountOfGridRows-1)
-            {
-                newHeroY = player.Y;
-            }
-            if (newHeroX < 0)
-            {
-                newHeroX = 0;
-            }
-            if (newHeroY < 0)
-            {
-                newHeroY = 0;
-            }
-           
 
-            if (grid[newHeroY, newHeroX].Peek() != Blocks.Water 
-                && grid[newHeroY, newHeroX].Peek() != Blocks.Void
-                &&  grid[newHeroY, newHeroX].Peek() != Blocks.Pig
-                && (grid[newHeroY, newHeroX].Count() - player.GroundCount() < 2))
-            {
-                player.MoveTo(newHeroY, newHeroX); 
-            }
+            player.MoveTo(newHeroY, newHeroX); 
+            
             #endregion
         }
 
@@ -366,10 +333,10 @@ namespace test
         private void Timer_Tick(object? sender, EventArgs e)
         {
             
-            foreach(Pig pig in PigList)
-            {
-                pig.MoveChance();
-            }
+            //foreach(Pig pig in PigList)
+            //{
+            //    pig.MoveChance();
+            //}
 
 
             using (Graphics g = Graphics.FromImage(frameBuffer))
@@ -411,6 +378,9 @@ namespace test
 
                             case (Blocks.Pig):
                                 color = Brushes.Pink;
+                                break;
+                            case (Blocks.Zombie):
+                                color = Brushes.DarkGreen;
                                 break;
                             default:
                                 //grass

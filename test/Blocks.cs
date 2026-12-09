@@ -7,6 +7,7 @@ public enum Blocks
     DeepWater = 3,
     Void = 4,
     Planks = 5,
-    Pig = 6
+    Pig = 6,
+    Zombie = 7
 }
 

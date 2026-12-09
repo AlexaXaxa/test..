@@ -1,28 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 
 namespace test
 {
-    public class Player
+    public class Player: Entity
     {
         public int X { get; set; }
         public int Y { get; set; }
-        public Stack<Blocks>[,] Grid;
+        public override Stack<Blocks>[,] Grid { get; }
+        public override Blocks Type { get { return Blocks.Player; } }
 
-        //Blocks.Player
         public Player(int y, int x, Stack<Blocks>[,] grid)
         {
             Y = y;
             X = x;
-           
             Grid = grid;
             InitializingPosition(Y, X);
         }
-        public void InitializingPosition(int y, int x)
-        {
-            Grid[y, x].Push(Blocks.Player);
-        }
+
+
+
         /// <summary>
         /// Count -1 (- players head)
         /// </summary>
@@ -46,10 +45,42 @@ namespace test
         }
         public void MoveTo(int newHeroY, int newHeroX)
         {
-            Grid[Y, X].Pop();
-            Y = newHeroY;
-            X = newHeroX;
-            Grid[Y, X].Push(Blocks.Player);
+
+            int hight = Grid.GetLength(0); //12 клеток amountOfGridRows
+            int wide = Grid.GetLength(1); //16 клеток amountOfGridColumns
+
+            if (newHeroX > wide - 1)
+            {
+                newHeroX = X;
+            }
+            if (newHeroY > hight - 1)
+            {
+                newHeroY = Y;
+            }
+            if (newHeroX < 0)
+            {
+                newHeroX = 0;
+            }
+            if (newHeroY < 0)
+            {
+                newHeroY = 0;
+            }
+
+            //grid[newHeroY, newHeroX].Peek() must be an object
+            //grid[newHeroY, newHeroX].Peek() is NotAnEntity
+            //   &&
+            // && (grid[newHeroY, newHeroX].Count() - player.GroundCount() < 2)
+            if ( Grid[newHeroY, newHeroX].Peek() != Blocks.Void
+               && Grid[newHeroY, newHeroX].Peek() != Blocks.Water
+               )
+            {
+                Grid[Y, X].Pop();
+                Y = newHeroY;
+                X = newHeroX;
+                Grid[Y, X].Push(Type);
+            }
+
+
         }
     }
 }
