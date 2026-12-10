@@ -4,29 +4,47 @@ using System.Text;
 
 namespace test
 {
-    public abstract class Animal
+    public class Animal : Entity
     {
-        // public int X { get; set; }
-        // public int Y { get; set; }
-        // public Stack<Blocks>[,] Grid { get; set; }
-        //abstract public Blocks type { get; set; }
+        public Animal(Stack<Block>[,] grid) : base(grid)
+        {
+        }
 
-        ////Blocks.Player
-        //public Animal(int y, int x, Stack<Blocks>[,] grid)
-        //{
-        //    Y = y;
-        //    X = x;
+        public void MoveChance(Animal animal)
+        {
+            Random rnd = new();
 
-        //    Grid = grid;
-
-        //    InitializingPosition(Y, X);
-        //}
-
-        //public void InitializingPosition(int y, int x)
-        //{
-        //    Grid[y, x].Push(type);
-        //}
-
-       
+            int random_num = rnd.Next(1, 51);
+            int random_xy = rnd.Next(0, 2);
+            int rnd_pos_neg = rnd.Next(0, 2);
+            if (random_num == 1)
+            {
+                //x
+                if (random_xy == 0)
+                {
+                    //neg
+                    if (rnd_pos_neg == 0)
+                    {
+                        MoveTo(animal, Y, X - 1);
+                    }
+                    else //pos
+                    {
+                        MoveTo(animal, Y, X + 1);
+                    }
+                }
+                else //y
+                {
+                    //neg
+                    if (rnd_pos_neg == 0)
+                    {
+                        MoveTo(animal, Y - 1, X);
+                    }
+                    else // pos
+                    {
+                        MoveTo(animal, Y + 1, X);
+                    }
+                }
+            }
+        }
     }
 }

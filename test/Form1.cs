@@ -19,7 +19,7 @@ namespace test
         // Every cell in a grid is a stack och Blocks
         Stack<Block>[,] grid = new Stack<Block>[amountOfGridRows, amountOfGridColumns];
         //Stack<Blocks>[,] grid = new Stack<Blocks>[amountOfGridRows, amountOfGridColumns];
-        List<Pig> PigList = new();
+        List<Animal> AnimalList = new();
 
 
         private int setHeroX = 15;
@@ -124,20 +124,32 @@ namespace test
 
             player = new Player(grid);
             player.Initialize(player, setHeroY, setHeroX);
-            SpawnPig();
+            SpawnAnimals();
+            SpawnMonsters();
         }
-        private void SpawnPig()
+        private void SpawnAnimals()
         {
-            Pig pig1 = new(5, 7, grid);
+            Pig pig1 = new(grid);
             pig1.Initialize(pig1, 5, 7);
-            PigList.Add(pig1);
-            Zombie zombie = new(8, 8, grid);
-            zombie.Initialize(zombie, 8, 8);
+            AnimalList.Add(pig1);
 
-            //Pig pig2 = new(7, 5, grid);
-            //PigList.Add(pig2);
-            //Pig pig3 = new(9, 10, grid);
-            //PigList.Add(pig3);
+            Pig pig2 = new(grid);
+            pig2.Initialize(pig2, 7, 5);
+            AnimalList.Add(pig2);
+
+            Pig pig3 = new(grid);
+            pig3.Initialize(pig3, 5, 10);
+            AnimalList.Add(pig3);
+
+            Sheep sheep = new(grid);
+            sheep.Initialize(sheep, 6, 7);
+            AnimalList.Add(sheep);
+
+        }
+        private void SpawnMonsters()
+        {
+            Zombie zombie = new(grid);
+            zombie.Initialize(zombie, 8, 8);
         }
         private void CreateAnInventory()
         {
@@ -341,9 +353,9 @@ namespace test
         private void Timer_Tick(object? sender, EventArgs e)
         {
 
-            foreach (Pig pig in PigList)
+            foreach (Animal animal in AnimalList)
             {
-                pig.MoveChance(pig);
+                animal.MoveChance(animal);
             }
 
 
@@ -385,6 +397,9 @@ namespace test
                                 break;
                             case (Zombie):
                                 color = Brushes.DarkGreen;
+                                break;
+                            case (Sheep):
+                                color = Brushes.White;
                                 break;
                             default:
                                 //grass

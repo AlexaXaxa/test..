@@ -6,7 +6,7 @@ namespace test
 {
     public class Zombie: Entity
     {
-        public Zombie(int y, int x, Stack<Block>[,] grid) :base (grid)
+        public Zombie(Stack<Block>[,] grid) :base (grid)
         {
 
         }
