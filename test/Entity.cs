@@ -11,10 +11,40 @@ namespace test
         {
 
         }
-        /// <summary>
-        /// Count -1 (- players head). How many blocks are underneath the block. Including void block
-        /// </summary>
-        /// <returns></returns>
+        public void FreeRoaming(Entity entity)
+        {
+            Random rnd = new();
+            
+          
+            int random_xy = rnd.Next(0, 2);
+            int rnd_pos_neg = rnd.Next(0, 2);
+
+            //x
+            if (random_xy == 0)
+            {
+                //neg
+                if (rnd_pos_neg == 0)
+                {
+                    MoveTo(entity, Y, X - 1);
+                }
+                else //pos
+                {
+                    MoveTo(entity, Y, X + 1);
+                }
+            }
+            else //y
+            {
+                //neg
+                if (rnd_pos_neg == 0)
+                {
+                    MoveTo(entity, Y - 1, X);
+                }
+                else // pos
+                {
+                    MoveTo(entity, Y + 1, X);
+                }
+            }
+        }
        
     }
 }

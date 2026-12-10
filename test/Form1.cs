@@ -1,4 +1,6 @@
 using System.Media;
+using System.Runtime.InteropServices;
+using System.Text;
 
 namespace test
 {
@@ -9,7 +11,7 @@ namespace test
         private bool IsSharp = false;
         static int bitmapWidth = 320;
         static int bitmapHeight = 240;
-        static int tilesize = 20;
+        static int tilesize = 16;
         static int amountOfGridColumns = bitmapWidth/tilesize;
         static int amountOfGridRows = bitmapHeight/tilesize;
 
@@ -20,10 +22,10 @@ namespace test
         Stack<Block>[,] grid = new Stack<Block>[amountOfGridRows, amountOfGridColumns];
         //Stack<Blocks>[,] grid = new Stack<Blocks>[amountOfGridRows, amountOfGridColumns];
         List<Animal> AnimalList = new();
+        List<Enemy> EnemyList = new();
 
-
-        private int setHeroX = 15;
-        private int setHeroY = 11;
+        private int setHeroX = 0;
+        private int setHeroY = 0;
         Player player;
 
         static int[] inventory = new int[3];
@@ -36,6 +38,8 @@ namespace test
         SoundPlayer sound_player;
         bool closed = false;
         bool playing = true;
+        
+
         #endregion
         public Form1()
         {
@@ -70,6 +74,8 @@ namespace test
             timer.Start();
 
             InitializeSound();
+
+          
         }
 
 
@@ -112,21 +118,25 @@ namespace test
                 }
             }
             
-            for (int i = 0; i < 4; i++)
-            {
-                for (int x = 0; x < 4; x++)
-                {
-                    grid[i, x].Pop();
-                    Water water = new Water(grid);
-                    water.Initialize(water, i, x);
-                }
-            }
+            //for (int i = 0; i < 4; i++)
+            //{
+            //    for (int x = 0; x < 4; x++)
+            //    {
+            //        grid[i, x].Pop();
+            //        Water water = new Water(grid);
+            //        water.Initialize(water, i, x);
+            //    }
+            //}
 
             player = new Player(grid);
             player.Initialize(player, setHeroY, setHeroX);
+            
             SpawnAnimals();
             SpawnMonsters();
         }
+
+        
+
         private void SpawnAnimals()
         {
             Pig pig1 = new(grid);
@@ -149,8 +159,21 @@ namespace test
         private void SpawnMonsters()
         {
             Zombie zombie = new(grid);
-            zombie.Initialize(zombie, 8, 8);
+            zombie.Initialize(zombie, 10, 10);
+            zombie.Damage += Zombie_Damage;
+            EnemyList.Add(zombie);
         }
+
+        private void Zombie_Damage()
+        {
+            if (player.alive)
+            {
+                player.TakeDamage(Blocks.Zombie);
+            }
+
+
+        }
+
         private void CreateAnInventory()
         {
             inventory[0] = 1; //tool
@@ -357,7 +380,10 @@ namespace test
             {
                 animal.MoveChance(animal);
             }
-
+            foreach (Enemy enemy in EnemyList)
+            {
+                enemy.MoveChance(enemy);
+            }
 
             using (Graphics g = Graphics.FromImage(frameBuffer))
             {
@@ -443,6 +469,33 @@ namespace test
                 }
                 #endregion
 
+                #region hearts
+                int heartsize = bitmapWidth/32;
+                startX = (bitmapWidth / 30);
+                startY = bitmapHeight- (bitmapHeight/ 15);
+
+                int Hp = player.CurrentHp;
+                int Damage = player.FullHp - player.CurrentHp;
+
+                int state = 0;
+                for (int i = 0; i < Hp; i++)
+                {
+                    int x = startX + (i * heartsize);
+                    //start x, start y, width, height
+                    g.FillRectangle(Brushes.Red, x, startY, heartsize - (heartsize/5), heartsize - (heartsize / 5));
+                    g.DrawRectangle(Pens.Black, x, startY, heartsize - (heartsize / 5), heartsize - (heartsize / 5));
+                    state = x;
+                }
+                state = state + heartsize;
+                for (int i = 0; i < Damage; i++)
+                {
+                    int x = state + (i * heartsize);
+                    //start x, start y, width, height
+                    g.FillRectangle(Brushes.Gray, x, startY, heartsize - (heartsize / 5), heartsize - (heartsize / 5));
+                    g.DrawRectangle(Pens.Black, x, startY, heartsize - (heartsize / 5), heartsize - (heartsize / 5));
+                }
+
+                #endregion
                 DisplayCoords();
             }
 
