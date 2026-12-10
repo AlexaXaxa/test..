@@ -44,6 +44,11 @@ namespace test
                 newy = 0;
             }
 
+            //can climb only 1 block hight
+            if (Grid[newy, newx].Count - block.GroundCount() > 1)
+            {
+                return;
+            }
 
             if (Grid[newy, newx].Peek() is not (Void or Water or Entity))
             {
@@ -54,5 +59,31 @@ namespace test
             }
 
         }
+
+        /// <summary>
+        /// Count -1 (- players head). How many blocks are underneath the block. Including void block
+        /// </summary>
+        /// <returns></returns>
+        public int GroundCount()
+        {
+            return Grid[Y, X].Count - 1;
+        }
+        /// <summary>
+        /// - players head and - void block
+        /// </summary>
+        /// <returns></returns>
+        public int Z()
+        {
+            return Grid[Y, X].Count - 2;
+        }
+        /// <summary>
+        /// All blocks in the stack
+        /// </summary>
+        /// <returns></returns>
+        public int Count()
+        {
+            return Grid[Y, X].Count;
+        }
+
     }
 }

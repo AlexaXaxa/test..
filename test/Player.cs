@@ -11,29 +11,6 @@ namespace test
         {
 
         }
-
-        /// <summary>
-        /// Count -1 (- players head)
-        /// </summary>
-        /// <returns></returns>
-        public int GroundCount()
-        {
-            return Grid[Y, X].Count -1; 
-        }
-        /// <summary>
-        /// - players head and - void block
-        /// </summary>
-        /// <returns></returns>
-        public int Z()
-        {
-            return Grid[Y, X].Count -2;
-        }
-        
-        public int Count()
-        {
-            return Grid[Y, X].Count;
-        }
-
    
     }
 }
